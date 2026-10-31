@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,6 +32,22 @@ jobs:
         run: |
           set -o pipefail
           gradle --no-daemon --console=plain :app:bundleRelease :app:assembleDebug :app:lintRelease 2>&1 | tee build.log
+
+      - name: Publish outputs to branch stockradar-android-out
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/out
+          cp app/build/outputs/bundle/release/*.aab /tmp/out/
+          cp app/build/outputs/apk/debug/*.apk /tmp/out/ || true
+          cp app/build/outputs/mapping/release/mapping.txt /tmp/out/ || true
+          cp app/build/reports/lint-results-release.* /tmp/out/ || true
+          cd /tmp/out
+          git init -q -b stockradar-android-out
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "build outputs ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" stockradar-android-out
 
       - name: Report build errors
         if: failure()
