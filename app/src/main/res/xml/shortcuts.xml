@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="radar" android:enabled="true" android:icon="@drawable/ic_sc_radar"
+        android:shortcutShortLabel="@string/sc_radar_short" android:shortcutLongLabel="@string/sc_radar_long">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="com.thebestinsight.stockradar"
+            android:targetClass="com.thebestinsight.stockradar.MainActivity"
+            android:data="https://stockfactorservice.pages.dev/member.html#radar" />
+    </shortcut>
+    <shortcut android:shortcutId="market" android:enabled="true" android:icon="@drawable/ic_sc_market"
+        android:shortcutShortLabel="@string/sc_market_short" android:shortcutLongLabel="@string/sc_market_long">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="com.thebestinsight.stockradar"
+            android:targetClass="com.thebestinsight.stockradar.MainActivity"
+            android:data="https://stockfactorservice.pages.dev/member.html#market" />
+    </shortcut>
+    <shortcut android:shortcutId="news" android:enabled="true" android:icon="@drawable/ic_sc_news"
+        android:shortcutShortLabel="@string/sc_news_short" android:shortcutLongLabel="@string/sc_news_long">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="com.thebestinsight.stockradar"
+            android:targetClass="com.thebestinsight.stockradar.MainActivity"
+            android:data="https://stockfactorservice.pages.dev/member.html#news" />
+    </shortcut>
+</shortcuts>
