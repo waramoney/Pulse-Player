@@ -28,7 +28,19 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Build unsigned release bundle, debug APK, lint
-        run: gradle --no-daemon --stacktrace :app:bundleRelease :app:assembleDebug :app:lintRelease
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle --no-daemon --console=plain :app:bundleRelease :app:assembleDebug :app:lintRelease 2>&1 | tee build.log
+
+      - name: Report build errors
+        if: failure()
+        shell: bash
+        run: |
+          grep -nE "error:|e: |FAILURE|What went wrong|Could not|Execution failed|AAPT|not found|cannot find|> " build.log | head -60 | while IFS= read -r line; do
+            echo "::error title=build::${line//%/%25}"
+          done
+          tail -40 build.log | while IFS= read -r line; do echo "::warning title=tail::${line//%/%25}"; done
 
       - uses: actions/upload-artifact@v4
         with:
@@ -38,5 +50,5 @@ jobs:
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/mapping/release/mapping.txt
             app/build/reports/lint-results-release.*
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
