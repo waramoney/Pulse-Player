@@ -26,6 +26,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -45,6 +46,8 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import org.json.JSONObject;
 
 import java.net.URISyntaxException;
 
@@ -72,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
     private volatile String currentHost = "";
     private ConnectivityManager.NetworkCallback networkCallback;
     private boolean webDestroyed;
+    private AdManager ads;
 
     private final ActivityResultLauncher<String> notificationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted ->
@@ -93,6 +97,7 @@ public class MainActivity extends AppCompatActivity {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
             v.setPadding(sys.left, sys.top, sys.right, Math.max(sys.bottom, ime.bottom));
+            if (ads != null) ads.setKeyboardOpen(ime.bottom > sys.bottom);
             return WindowInsetsCompat.CONSUMED;
         });
 
@@ -107,6 +112,10 @@ public class MainActivity extends AppCompatActivity {
 
         Notifier.createChannel(this);
         setupWebView();
+
+        ads = new AdManager(this, findViewById(R.id.ad_area), (FrameLayout) findViewById(R.id.ad_banner),
+                (TextView) findViewById(R.id.ad_remove));
+        ads.start();
 
         swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.brand_accent));
         swipe.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(this, R.color.brand_navy));
@@ -316,6 +325,23 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    AdManager ads() {
+        return ads;
+    }
+
+    void toastText(String text) {
+        runOnUiThread(() -> Toast.makeText(this, text, Toast.LENGTH_SHORT).show());
+    }
+
+    /** 앱 도메인 페이지에만 window 이벤트를 보냅니다. detailJson은 앱이 만든 JSON입니다. */
+    void dispatchWebEvent(String name, String detailJson) {
+        runOnUiThread(() -> {
+            if (webDestroyed || web == null || !isTrustedPage()) return;
+            web.evaluateJavascript("window.dispatchEvent(new CustomEvent(" + JSONObject.quote(name)
+                    + ",{detail:" + detailJson + "}));", null);
+        });
+    }
+
     boolean isTrustedPage() {
         return APP_HOST.equalsIgnoreCase(currentHost);
     }
@@ -406,12 +432,14 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (!webDestroyed) web.onResume();
+        if (ads != null) ads.onResume();
     }
 
     @Override
     protected void onPause() {
         CookieManager.getInstance().flush();
         if (!webDestroyed) web.onPause();
+        if (ads != null) ads.onPause();
         super.onPause();
     }
 
@@ -423,6 +451,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (ads != null) ads.onDestroy();
         if (web != null && !webDestroyed) {
             web.stopLoading();
             web.removeJavascriptInterface("TBApp");

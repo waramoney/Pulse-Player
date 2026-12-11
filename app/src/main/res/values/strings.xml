@@ -19,4 +19,10 @@
     <string name="sc_market_long">마켓 포트폴리오 열기</string>
     <string name="sc_news_short">섹터 뉴스</string>
     <string name="sc_news_long">섹터 뉴스 열기</string>
+    <string name="ad_remove_link">광고 보고 6시간 광고 없이 ›</string>
+    <string name="ad_reward_title">6시간 광고 없이 보기</string>
+    <string name="ad_reward_body">짧은 광고를 끝까지 보시면 지금부터 6시간 동안 앱에 광고가 나오지 않습니다. 다시 로그인해도 유지됩니다.</string>
+    <string name="ad_reward_watch">광고 보기</string>
+    <string name="ad_reward_done">지금부터 6시간 동안 광고 없이 이용하실 수 있습니다.</string>
+    <string name="ad_reward_unavailable">지금은 볼 수 있는 광고가 없습니다. 잠시 후 다시 시도해 주세요.</string>
 </resources>

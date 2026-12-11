@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/brand_bg">
+    android:background="@color/brand_bg" android:orientation="vertical">
+
+  <FrameLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="0dp"
+      android:layout_weight="1">
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipe" android:layout_width="match_parent" android:layout_height="match_parent">
@@ -30,4 +33,16 @@
             android:paddingStart="28dp" android:paddingEnd="28dp" android:text="@string/retry"
             android:textColor="#04141D" android:textSize="15sp" android:textStyle="bold" />
     </LinearLayout>
-</FrameLayout>
+  </FrameLayout>
+
+  <!-- 하단 광고 영역: '광고 끄기' 안내 줄과 배너 사이를 띄워 잘못 누르지 않게 합니다. -->
+  <LinearLayout android:id="@+id/ad_area" android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:orientation="vertical" android:background="@color/brand_bg" android:visibility="gone">
+    <TextView android:id="@+id/ad_remove" android:layout_width="wrap_content" android:layout_height="32dp"
+        android:layout_gravity="end" android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:text="@string/ad_remove_link" android:textColor="@color/text_sub" android:textSize="12sp"
+        android:background="?android:attr/selectableItemBackground" />
+    <FrameLayout android:id="@+id/ad_banner" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:layout_gravity="center_horizontal" />
+  </LinearLayout>
+</LinearLayout>
